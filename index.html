@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pig Guillotine Hangman</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Trebuchet MS, sans-serif;
+    background:#2d1b0f;
+    color:white;
+    text-align:center;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+    padding:20px;
+}
+
+h1{
+    color:#f7d28b;
+    text-shadow:2px 2px 4px black;
+}
+
+.game-panel{
+    background:#4a2f1d;
+    border:6px solid #7a5230;
+    border-radius:15px;
+    padding:20px;
+    box-shadow:0 0 20px black;
+}
+
+#gameImage{
+    max-width:350px;
+    width:100%;
+}
+
+.word{
+    font-size:42px;
+    letter-spacing:10px;
+    margin:20px;
+}
+
+.info{
+    font-size:22px;
+    margin:10px;
+}
+
+.used{
+    min-height:30px;
+    color:#ffd27d;
+    margin-bottom:20px;
+}
+
+.keyboard{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:8px;
+    margin-top:20px;
+}
+
+.keyboard button{
+    padding:12px;
+    font-size:20px;
+    cursor:pointer;
+    background:#d8b37c;
+    border:none;
+    border-radius:8px;
+    font-weight:bold;
+}
+
+.keyboard button:disabled{
+    background:#666;
+    color:#aaa;
+}
+
+#message{
+    font-size:30px;
+    margin-top:20px;
+    font-weight:bold;
+}
+
+#playAgain{
+    display:none;
+    margin-top:20px;
+    padding:15px 25px;
+    font-size:20px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1 id="gameTitle">GUILLOTINE</h1>
+
+<div class="game-panel">
+
+<img id="gameImage" src="Guillotine 1.png">
+
+<div class="info">
+Wrong Guesses:
+<span id="wrongCount">0</span>/6
+</div>
+
+<div class="word" id="wordDisplay"></div>
+
+<div class="used">
+Used Letters:
+<span id="usedLetters"></span>
+</div>
+
+<div class="keyboard" id="keyboard"></div>
+
+<div id="message"></div>
+
+<button id="playAgain" onclick="startGame()">
+Play Again
+</button>
+
+</div>
+</div>
+
+<script>
+
+const words = [
+"APPLE","BANANA","ELEPHANT","TIGER","DRAGON",
+"COMPUTER","PIZZA","GUITAR","ROCKET","MONKEY",
+"ORANGE","CAMERA","PYTHON","WEBSITE","HANGMAN"
+];
+
+const images = [
+"Guillotine 1.png",
+"PiGuillotine 2.png",
+"PiGuillotine 3.png",
+"PiGuillotine 4.png",
+"PiGuillotine 5.png",
+"PiGuillotine 6.png",
+"PiGuillotine 7.png"
+];
+
+let word="";
+let guessed=[];
+let wrong=0;
+let gameOver=false;
+
+function startGame(){
+
+word = words[Math.floor(Math.random()*words.length)];
+
+guessed=[];
+wrong=0;
+gameOver=false;
+
+document.getElementById("message").innerHTML="";
+document.getElementById("playAgain").style.display="none";
+
+createKeyboard();
+updateDisplay();
+
+}
+
+function createKeyboard(){
+
+const keyboard=document.getElementById("keyboard");
+keyboard.innerHTML="";
+
+for(let i=65;i<=90;i++){
+
+const letter=String.fromCharCode(i);
+
+const btn=document.createElement("button");
+
+btn.textContent=letter;
+
+btn.onclick=()=>guess(letter);
+
+keyboard.appendChild(btn);
+
+}
+
+}
+
+function guess(letter){
+
+if(gameOver) return;
+
+if(guessed.includes(letter)) return;
+
+guessed.push(letter);
+
+const buttons=document.querySelectorAll(".keyboard button");
+
+buttons.forEach(btn=>{
+if(btn.textContent===letter){
+btn.disabled=true;
+}
+});
+
+if(!word.includes(letter)){
+wrong++;
+}
+
+updateDisplay();
+
+}
+
+function updateDisplay(){
+
+document.getElementById("wrongCount").textContent=wrong;
+
+const title = document.getElementById("gameTitle");
+
+if(wrong === 0){
+    title.textContent = "GUILLOTINE";
+}else{
+    title.textContent = "🐷 PiGuillotine 🐷";
+}
+
+document.getElementById("gameImage").src=images[Math.min(wrong,6)];
+document.getElementById("usedLetters").textContent=
+guessed.join(" ");
+
+let display="";
+
+for(let letter of word){
+
+if(guessed.includes(letter)){
+display += letter+" ";
+}else{
+display += "_ ";
+}
+
+}
+
+document.getElementById("wordDisplay").textContent=display;
+
+checkWinLose();
+
+}
+
+function checkWinLose(){
+
+let won=true;
+
+for(let letter of word){
+
+if(!guessed.includes(letter)){
+won=false;
+break;
+}
+
+}
+
+if(won){
+
+    gameOver=true;
+
+    document.getElementById("gameImage").src = "PiGuillotine 8.png";
+
+    document.getElementById("message").innerHTML =
+    "🐷 Pig Saved!<br><br>Congratulations!<br>You guessed the word and saved the pig! 🎉";
+
+    document.getElementById("playAgain").style.display="inline-block";
+
+    return;
+
+}
+
+if(wrong>=6){
+
+gameOver=true;
+
+document.getElementById("message").innerHTML =
+"GAME OVER<br><br>🐷 Oink... That was not the plan.<br><br>The word was: <b>" + word + "</b>";
+
+document.getElementById("playAgain").style.display="inline-block";
+
+}
+
+}
+
+document.addEventListener("keydown",(e)=>{
+
+const letter=e.key.toUpperCase();
+
+if(letter.match(/^[A-Z]$/)){
+guess(letter);
+}
+
+});
+
+startGame();
+
+</script>
+
+</body>
+</html>
